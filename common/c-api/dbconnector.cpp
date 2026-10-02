@@ -1,4 +1,5 @@
 #include <cstring>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -15,6 +16,24 @@ SWSSResult SWSSSonicDBConfig_initialize(const char *path) {
 
 SWSSResult SWSSSonicDBConfig_initializeGlobalConfig(const char *path, uint8_t ignore_nonexistent) {
     SWSSTry(SonicDBConfig::initializeGlobalConfig(path, ignore_nonexistent));
+}
+
+SWSSResult SWSSSonicDBConfig_getDbSock(const char *dbName, SWSSString *outSock) {
+    SWSSTry({
+        if (!outSock)
+            throw invalid_argument("outSock is null");
+        string db_name = dbName ? string(dbName) : "";
+        *outSock = makeString(SonicDBConfig::getDbSock(db_name));
+    });
+}
+
+SWSSResult SWSSSonicDBConfig_getSeparator(const char *dbName, SWSSString *outSeparator) {
+    SWSSTry({
+        if (!outSeparator)
+            throw invalid_argument("outSeparator is null");
+        string db_name = dbName ? string(dbName) : "";
+        *outSeparator = makeString(SonicDBConfig::getSeparator(db_name));
+    });
 }
 
 SWSSResult SWSSDBConnector_new_tcp(int32_t dbId, const char *hostname, uint16_t port,

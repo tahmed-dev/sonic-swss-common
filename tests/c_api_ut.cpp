@@ -298,6 +298,33 @@ TEST(c_api, DBConnector) {
     SWSSDBConnector_free(db);
 }
 
+static void freeResult(SWSSResult &result) {
+    SWSSString_free(result.location);
+    SWSSString_free(result.message);
+}
+
+TEST(c_api, SonicDBConfigGetters) {
+    SWSSString sock = nullptr;
+    SWSSResult result = SWSSSonicDBConfig_getDbSock("TEST_DB", &sock);
+    ASSERT_EQ(result.exception, SWSSException_None);
+    EXPECT_STREQ(SWSSStrRef_c_str((SWSSStrRef)sock), SonicDBConfig::getDbSock("TEST_DB").c_str());
+    SWSSString_free(sock);
+
+    SWSSString separator = nullptr;
+    result = SWSSSonicDBConfig_getSeparator("TEST_DB", &separator);
+    ASSERT_EQ(result.exception, SWSSException_None);
+    EXPECT_STREQ(SWSSStrRef_c_str((SWSSStrRef)separator), SonicDBConfig::getSeparator("TEST_DB").c_str());
+    SWSSString_free(separator);
+
+    result = SWSSSonicDBConfig_getDbSock("TEST_DB", nullptr);
+    EXPECT_NE(result.exception, SWSSException_None);
+    freeResult(result);
+
+    result = SWSSSonicDBConfig_getSeparator("TEST_DB", nullptr);
+    EXPECT_NE(result.exception, SWSSException_None);
+    freeResult(result);
+}
+
 TEST(c_api, Table) {
     clearDB();
     SWSSStringManager sm;
